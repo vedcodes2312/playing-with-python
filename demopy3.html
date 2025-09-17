@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PyScript Playground – Clean & Bug-Free</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Stable PyScript release -->
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+  <script defer src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #fff;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --text: #111827;
+      --muted: #6b7280;
+      --radius: 14px;
+      --shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
+      transition: transform .15s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      margin-top: 0;
+    }
+    input, textarea, button {
+      font: inherit;
+      margin-top: .5rem;
+      margin-bottom: .5rem;
+      padding: .5rem .75rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border: none;
+      color: white;
+      transition: background .2s;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    .output {
+      margin-top: .5rem;
+      padding: .5rem;
+      background: var(--accent-light);
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: .9rem;
+      overflow-x: auto;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      margin: 2px;
+      font-size: .8rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐍 PyScript Interactive Playground</h1>
+  <p class="muted" style="text-align:center">
+    Try math, text tools, and data experiments – all powered by Python in the browser!
+  </p>
+
+  <div class="grid">
+    <!-- Card 1: Math Chart -->
+    <div class="card">
+      <h2>Quick Math Chart</h2>
+      <label for="n">Enter a number:</label>
+      <input id="n" type="number" value="10" />
+      <button id="compute-btn">Plot Squares</button>
+      <div id="chart-area" class="output"></div>
+      <div id="math-status" class="muted"></div>
+    </div>
+
+    <!-- Card 2: Text Tools -->
+    <div class="card">
+      <h2>Text Tools</h2>
+      <textarea id="text-in" rows="3" placeholder="Type something here..."></textarea>
+      <button id="reverse-btn">Reverse Text</button>
+      <button id="vowel-btn">Count Vowels</button>
+      <div id="text-out" class="output"></div>
+    </div>
+
+    <!-- Card 3: DataFrame Lab -->
+    <div class="card">
+      <h2>Mini DataFrame Lab</h2>
+      <textarea id="csv" rows="4">name,age,score
+Alice,23,88
+Bob,21,92
+Charlie,22,95</textarea>
+      <button id="table-btn">Render Table</button>
+      <button id="summary-btn">Summary</button>
+      <div id="df-out" class="output"></div>
+    </div>
+  </div>
+
+  <!-- Python Code -->
+  <py-script>
+from pyscript import Element, when
+from typing import List
+import numpy as np
+import pandas as pd
+
+def write_html(id_: str, html: str):
+    Element(id_).element.innerHTML = html
+
+def write_text(id_: str, text: str):
+    Element(id_).write(text)
+
+# ---------- Card 1: Quick Math Chart ----------
+@when("click", "#compute-btn")
+def plot_squares(evt=None):
+    status = Element("math-status")
+    try:
+        n = int(Element("n").value)
+        if n < 1:
+            raise ValueError("n must be >= 1")
+        x = np.arange(n)
+        y = x ** 2
+
+        import matplotlib.pyplot as plt
+        from matplotlib.figure import Figure
+
+        fig: Figure = plt.figure(figsize=(5.4, 3.2), dpi=140)
+        ax = fig.add_subplot(111)
+        ax.plot(x, y, marker="o")
+        ax.set_title("y = x²")
+        ax.set_xlabel("x")
+        ax.set_ylabel("x²")
+        ax.grid(True, alpha=.3)
+
+        write_html("chart-area", "")
+        display(fig, target="chart-area")
+        status.write(f"Plotted {n} points ✔")
+    except Exception as e:
+        status.write(f"Error: {e}")
+
+# ---------- Card 2: Text Tools ----------
+VOWELS: List[str] = list("aeiouAEIOU")
+
+@when("click", "#reverse-btn")
+def reverse_text(evt=None):
+    txt = Element("text-in").value or ""
+    write_html("text-out", f"<strong>Reversed:</strong> {txt[::-1]}")
+
+@when("click", "#vowel-btn")
+def count_vowels(evt=None):
+    txt = Element("text-in").value or ""
+    freq = {v: 0 for v in VOWELS}
+    for ch in txt:
+        if ch in freq:
+            freq[ch] += 1
+    total = sum(freq.values())
+    parts = [f"{k}: {v}" for k, v in freq.items() if v]
+    detail = ", ".join(parts) if parts else "none"
+    write_html("text-out", f"<strong>Vowel count:</strong> {total} <span class='muted'>({detail})</span>")
+
+# ---------- Card 3: Mini DataFrame Lab ----------
+def parse_csv_to_df(csv_text: str) -> pd.DataFrame:
+    from io import StringIO
+    return pd.read_csv(StringIO(csv_text))
+
+@when("click", "#table-btn")
+def render_table(evt=None):
+    try:
+        csv_text = Element("csv").value
+        df = parse_csv_to_df(csv_text)
+        html = df.to_html(index=False, classes="table", border=0)
+        write_html("df-out", html)
+    except Exception as e:
+        write_html("df-out", f"<span class='muted'>Could not parse CSV: {e}</span>")
+
+@when("click", "#summary-btn")
+def show_summary(evt=None):
+    try:
+        csv_text = Element("csv").value
+        df = parse_csv_to_df(csv_text)
+        numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
+        if numeric_cols:
+            desc = df[numeric_cols].describe().to_html(classes="table", border=0)
+            html = f"<div class='pill'>Numeric columns: {', '.join(numeric_cols)}</div>" + desc
+        else:
+            html = "<span class='muted'>No numeric columns found.</span>"
+        write_html("df-out", html)
+    except Exception as e:
+        write_html("df-out", f"<span class='muted'>Error: {e}</span>")
+  </py-script>
+</body>
+</html>
+  

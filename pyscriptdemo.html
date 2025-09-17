@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PyScript ✨ Fantastic HTML/CSS Demo</title>
+
+  <!-- PyScript (runs Python in the browser) -->
+  <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+  <script defer src="https://pyscript.net/latest/pyscript.js"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+
+  <!-- Page Styles -->
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --fg: #e8eefc;
+      --muted: #c2c8da;
+      --card: rgba(255, 255, 255, 0.06);
+      --stroke: rgba(255, 255, 255, 0.12);
+      --accent: #7c5cff; /* violet */
+      --accent-2: #00d4ff; /* cyan */
+      --glow: 0 10px 30px rgba(124, 92, 255, 0.35), 0 20px 60px rgba(0, 212, 255, 0.25);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f7fb;
+        --fg: #0c1020;
+        --muted: #4d5775;
+        --card: rgba(255, 255, 255, 0.8);
+        --stroke: rgba(0, 0, 0, 0.08);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--fg);
+      background: radial-gradient(1200px 800px at 85% -10%, rgba(124,92,255,.25), transparent 60%),
+                  radial-gradient(900px 600px at -10% 90%, rgba(0,212,255,.20), transparent 60%),
+                  var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; opacity: .18;
+      background-image: linear-gradient(var(--stroke) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--stroke) 1px, transparent 1px);
+      background-size: 36px 36px, 36px 36px;
+      mask: radial-gradient(1000px 600px at 50% 20%, black, transparent 80%);
+      animation: pan 20s linear infinite;
+    }
+    @keyframes pan { to { background-position: 0 36px, 36px 0; } }
+
+    header {
+      position: relative;
+      padding: 48px 24px 16px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .badge {
+      display: inline-flex; gap: 8px; align-items: center;
+      border: 1px solid var(--stroke);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; letter-spacing: .3px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      backdrop-filter: blur(6px);
+    }
+    .title {
+      font-size: clamp(32px, 6vw, 64px);
+      line-height: 1.05; margin: 14px 0 10px;
+      letter-spacing: -0.02em; font-weight: 800;
+      text-shadow: 0 1px 0 rgba(0,0,0,.12);
+    }
+    .subtitle { color: var(--muted); max-width: 70ch; }
+
+    /* Cards grid */
+    .grid { display: grid; gap: 22px; padding: 28px 24px 80px; max-width: 1200px; margin: 0 auto; }
+    @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: 22px;
+      padding: 18px; overflow: hidden;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 30px rgba(0,0,0,.15);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--glow); border-color: rgba(124, 92, 255, .4); }
+    .card h2 { font-size: 18px; margin: 6px 0 12px; letter-spacing: .4px; }
+    .card p { color: var(--muted); font-size: 14px; margin-top: 0; }
+
+    .field { display: grid; gap: 8px; margin: 12px 0; }
+    .label { font-size: 12px; letter-spacing: .3px; color: var(--muted); }
+    .input, textarea, select {
+      width: 100%;
+      background: rgba(255,255,255, .04);
+      border: 1px solid var(--stroke);
+      color: var(--fg);
+      padding: 10px 12px; border-radius: 12px; outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .input:focus, textarea:focus, select:focus { border-color: rgba(124, 92, 255, .7); box-shadow: 0 0 0 5px rgba(124,92,255,.15); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: 14px;
+      font-weight: 600; letter-spacing: .2px; cursor: pointer; border: 1px solid var(--stroke);
+      color: white; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 24px rgba(124,92,255,.35), inset 0 0 0 1px rgba(255,255,255,.12);
+      transition: transform .15s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(124,92,255,.45); }
+    .btn:active { transform: translateY(0); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 10px;
+      border-radius: 999px; background: rgba(124,92,255,.12); border: 1px dashed rgba(124,92,255,.35);
+    }
+
+    .footer { max-width: 1200px; margin: 0 auto; padding: 8px 24px 40px; color: var(--muted); font-size: 12px; }
+
+    /* Small floating blobs */
+    .blob { position: absolute; filter: blur(32px); opacity: .7; animation: float 12s ease-in-out infinite alternate; }
+    .blob.a { width: 200px; height: 200px; background: radial-gradient(circle at 30% 30%, var(--accent), transparent 60%); top: -40px; right: -60px; }
+    .blob.b { width: 260px; height: 260px; background: radial-gradient(circle at 70% 40%, var(--accent-2), transparent 60%); bottom: -60px; left: -80px; animation-delay: -3s; }
+    @keyframes float { to { transform: translateY(16px) translateX(8px) scale(1.06); } }
+
+    /* Utility */
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); }
+    .center { display: grid; place-items: center; }
+    canvas, img, .output-box { border-radius: 12px; border: 1px solid var(--stroke); background: rgba(255,255,255,.04); }
+    .output-box { padding: 10px; min-height: 48px; }
+  </style>
+
+  <py-config>
+packages = ["numpy", "pandas", "matplotlib"]
+  </py-config>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <header>
+    <span class="badge">⚡ Runs entirely in your browser • PyScript</span>
+    <h1 class="title">Fantastic PyScript Playground</h1>
+    <p class="subtitle">Interactive Python + beautiful UI. Try quick math charts, text tools, and a mini DataFrame lab—no server needed.</p>
+  </header>
+
+  <main class="grid">
+    <!-- Card 1: Quick Math + Chart -->
+    <section class="card">
+      <div class="blob a"></div>
+      <h2>📈 Quick Math Chart</h2>
+      <p>Enter <span class="pill">n</span> and plot squares using <strong>NumPy</strong> + <strong>Matplotlib</strong>.</p>
+      <div class="field">
+        <label class="label" for="n">How many points?</label>
+        <input id="n" class="input" type="number" min="1" value="10" />
+      </div>
+      <div class="row">
+        <button id="compute-btn" class="btn">Plot y = x²</button>
+        <span id="math-status" class="muted"></span>
+      </div>
+      <div style="height: 14px"></div>
+      <div id="chart-area" class="center">
+        <!-- Matplotlib figure will render here -->
+      </div>
+    </section>
+
+    <!-- Card 2: Text Utils -->
+    <section class="card">
+      <div class="blob b"></div>
+      <h2>🔤 Text Tools</h2>
+      <p>Reverse text and count vowels—powered by Python, styled with love.</p>
+      <div class="field">
+        <label class="label" for="text-in">Your text</label>
+        <textarea id="text-in" rows="4" placeholder="Type something cool…" class="input"></textarea>
+      </div>
+      <div class="row">
+        <button id="reverse-btn" class="btn">Reverse</button>
+        <button id="vowel-btn" class="btn">Count Vowels</button>
+      </div>
+      <div style="height: 10px"></div>
+      <div id="text-out" class="output-box"></div>
+    </section>
+
+    <!-- Card 3: Mini DataFrame Lab -->
+    <section class="card">
+      <h2>🧪 Mini DataFrame Lab</h2>
+      <p>Paste CSV, preview as a table, and see a quick summary.</p>
+      <div class="field">
+        <label class="label" for="csv">CSV (comma-separated)</label>
+        <textarea id="csv" rows="6" class="input">name,age,city
+Aarav,19,Ahmedabad
+Isha,21,Delhi
+Kabir,20,Mumbai</textarea>
+      </div>
+      <div class="row">
+        <button id="table-btn" class="btn">Render Table</button>
+        <button id="summary-btn" class="btn">Show Summary</button>
+      </div>
+      <div style="height: 10px"></div>
+      <div id="df-out" class="output-box"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built with 💜 PyScript. Tip: save this file as <code>index.html</code> and just open it.
+  </footer>
+
+  <!-- Python that powers the interactions -->
+  <py-script>
+from pyscript import Element
+from typing import List
+import numpy as np
+import pandas as pd
+
+# ---------- Utilities ----------
+
+def write_html(id_: str, html: str):
+    Element(id_).element.innerHTML = html
+
+def write_text(id_: str, text: str):
+    Element(id_).write(text)
+
+# ---------- Card 1: Quick Math Chart ----------
+
+def plot_squares(evt=None):
+    status = Element("math-status")
+    try:
+        n = int(Element("n").value)
+        if n < 1:
+            raise ValueError("n must be >= 1")
+        x = np.arange(n)
+        y = x ** 2
+
+        import matplotlib.pyplot as plt
+        from matplotlib.figure import Figure
+
+        fig: Figure = plt.figure(figsize=(5.4, 3.2), dpi=140)
+        ax = fig.add_subplot(111)
+        ax.plot(x, y, marker="o")
+        ax.set_title("y = x²")
+        ax.set_xlabel("x")
+        ax.set_ylabel("x²")
+        ax.grid(True, alpha=.3)
+
+        # Clear and display
+        write_html("chart-area", "")
+        display(fig, target="chart-area")
+        status.write(f"Plotted {n} points ✔")
+    except Exception as e:
+        status.write(f"Error: {e}")
+
+# ---------- Card 2: Text Tools ----------
+VOWELS: List[str] = list("aeiouAEIOU")
+
+def reverse_text(evt=None):
+    txt = Element("text-in").value or ""
+    write_html("text-out", f"<strong>Reversed:</strong> {txt[::-1]}")
+
+
+def count_vowels(evt=None):
+    txt = Element("text-in").value or ""
+    freq = {v: 0 for v in VOWELS}
+    for ch in txt:
+        if ch in freq:
+            freq[ch] += 1
+    total = sum(freq.values())
+    # Compact view of non-zero entries
+    parts = [f"{k}: {v}" for k, v in freq.items() if v]
+    detail = ", ".join(parts) if parts else "none"
+    write_html("text-out", f"<strong>Vowel count:</strong> {total} <span class='muted'>({detail})</span>")
+
+# ---------- Card 3: Mini DataFrame Lab ----------
+
+def parse_csv_to_df(csv_text: str) -> pd.DataFrame:
+    from io import StringIO
+    return pd.read_csv(StringIO(csv_text))
+
+
+def render_table(evt=None):
+    try:
+        csv_text = Element("csv").value
+        df = parse_csv_to_df(csv_text)
+        html = df.to_html(index=False, classes="table", border=0)
+        write_html("df-out", html)
+    except Exception as e:
+        write_html("df-out", f"<span class='muted'>Could not parse CSV: {e}</span>")
+
+
+def show_summary(evt=None):
+    try:
+        csv_text = Element("csv").value
+        df = parse_csv_to_df(csv_text)
+        buf = []
+        buf.append(f"Rows: {df.shape[0]}, Columns: {df.shape[1]}")
+        numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
+        if numeric_cols:
+            desc = df[numeric_cols].describe().to_html(classes="table", border=0)
+            html = f"<div class='pill'>Numeric columns: {', '.join(numeric_cols)}</div>" + desc
+        else:
+            html = "<span class='muted'>No numeric columns found.</span>"
+        write_html("df-out", html)
+    except Exception as e:
+        write_html("df-out", f"<span class='muted'>Error: {e}</span>")
+
+# ---------- Event wiring ----------
+Element("compute-btn").element.onclick = plot_squares
+Element("reverse-btn").element.onclick = reverse_text
+Element("vowel-btn").element.onclick = count_vowels
+Element("table-btn").element.onclick = render_table
+Element("summary-btn").element.onclick = show_summary
+  </py-script>
+</body>
+</html>
